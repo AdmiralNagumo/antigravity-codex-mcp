@@ -32,7 +32,7 @@ export class CodexClient extends EventEmitter {
     const launch = resolveCommand(this.config.command, [...this.config.commandArgs, 'app-server']);
     this.child = spawn(launch.command, launch.args, {
       stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true,
-      env: { ...process.env, CODEX_BRIDGE_CHILD: '1' },
+      env: { ...process.env, ...launch.env, CODEX_BRIDGE_CHILD: '1' },
     });
     this.child.stdin.on('error', () => {});
     this.child.stderr.setEncoding('utf8');
