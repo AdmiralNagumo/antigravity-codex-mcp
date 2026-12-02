@@ -51,15 +51,17 @@ export function resolveCommand(command, args = [], env = process.env) {
     for (const dir of dirs) {
       const entry = path.join(dir, 'node_modules', '@openai', 'codex', 'bin', 'codex.js');
       if (['codex', 'codex.cmd'].includes(path.basename(command).toLowerCase()) && fs.existsSync(entry)) {
+        // npm 程序没有桌面应用包身份，不能继承宿主的已注册运行时标记。
+        const launchEnv = { CODEX_WINDOWS_REGISTERED_CORE: '0' };
         try {
           const require = createRequire(entry);
           const platform = process.arch === 'arm64' ? 'arm64' : 'x64';
           const pkg = require.resolve(`@openai/codex-win32-${platform}/package.json`);
           const triple = platform === 'arm64' ? 'aarch64-pc-windows-msvc' : 'x86_64-pc-windows-msvc';
           const binary = path.join(path.dirname(pkg), 'vendor', triple, 'bin', 'codex.exe');
-          if (fs.existsSync(binary)) return { command: binary, args };
+          if (fs.existsSync(binary)) return { command: binary, args, env: launchEnv };
         } catch { /* Older npm layouts use the JS launcher. */ }
-        return { command: process.execPath, args: [entry, ...args] };
+        return { command: process.execPath, args: [entry, ...args], env: launchEnv };
       }
     }
     if (/\.cmd$/i.test(command)) throw new Error('Use a Codex executable or node + codex.js; arbitrary .cmd shims are not supported');

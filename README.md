@@ -209,6 +209,8 @@ node bin/bridge.mjs stop --allow-root D:/your-project --state-dir D:/CodexBridge
 
 Codex 不在 PATH 时，加 `--codex C:/path/to/codex.exe`。Windows npm 安装的 `codex.cmd` 会解析到原生可执行文件或 Node 入口，参数不会拼接成 shell 命令。
 
+Windows npm 入口会为 Codex 子进程设置 `CODEX_WINDOWS_REGISTERED_CORE=0`，避免从桌面宿主继承仅适用于应用包的启动标记；显式指定的其他可执行文件沿用原有环境。若遇到 `registered Core launch requires an installed app`，更新桥接代码后先确认没有运行中的任务，再停止旧后台服务并重新调用 MCP 工具。仅修改 MCP 配置不会改变已经运行的进程环境。
+
 ## 测试
 
 ```powershell
